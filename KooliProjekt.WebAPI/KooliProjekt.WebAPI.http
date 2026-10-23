@@ -4,3 +4,73 @@ GET {{KooliProjekt.WebAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Users
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Users/1
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Users/0
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Users/999999
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Teams
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Teams/1
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Tournaments
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Tournaments/1
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Matches
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Matches/1
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Predictions
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Predictions/1
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Scoreboards
+Accept: application/json
+
+###
+
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Scoreboards/1
+Accept: application/json
+
+###

@@ -17,11 +17,19 @@ namespace KooliProjekt.WebAPI
 
             // Add services to the container.
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+            var useSqlite = builder.Configuration.GetValue<bool>("UseSqlite");
 
             // Add services to the container.
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
             {
-                options.UseSqlServer(connectionString);
+                if (useSqlite)
+                {
+                    options.UseSqlite(connectionString);
+                }
+                else
+                {
+                    options.UseSqlServer(connectionString);
+                }
             });
 
             builder.Services.AddControllers();
@@ -55,7 +63,15 @@ namespace KooliProjekt.WebAPI
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                context.Database.Migrate();
+                if (context.Database.ProviderName?.Contains("Sqlite") == true)
+                {
+                    context.Database.EnsureCreated();
+                }
+                else
+                {
+                    context.Database.Migrate();
+                }
+
                 context.EnsureSeedData();
             }
 

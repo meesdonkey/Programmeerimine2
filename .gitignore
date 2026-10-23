@@ -398,3 +398,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 /KooliProjekt.Application.UnitTests/BuildReports/Coverage
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal

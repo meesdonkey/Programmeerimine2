@@ -25,7 +25,7 @@ namespace KooliProjekt.WebAPI.Controllers
                 return BadRequest(serialized);
             }
 
-            return Ok(serialized);
+            return Content(serialized, "application/json");
         }
 
         protected IActionResult Result<T>(OperationResult<T> result)
@@ -42,7 +42,7 @@ namespace KooliProjekt.WebAPI.Controllers
                 return NotFound();
             }
 
-            return Ok(serialized);
+            return Content(serialized, "application/json");
         }
     }
 }
