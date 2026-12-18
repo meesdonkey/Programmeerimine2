@@ -21,8 +21,22 @@ namespace KooliProjekt.Application.Features.Teams
 
         public async Task<OperationResult<PagedResult<TeamDto>>> Handle(ListTeamsQuery request, CancellationToken cancellationToken)
         {
-            var result = await _context.Teams
-                .AsNoTracking()
+            var query = _context.Teams.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(request.Name))
+            {
+                query = query.Where(item => item.Name.Contains(request.Name));
+            }
+
+            if (request.TournamentId != null)
+            {
+                var tournamentId = request.TournamentId.Value;
+                query = query.Where(team => _context.Matches.Any(match =>
+                    match.TournamentId == tournamentId &&
+                    (match.Team1Id == team.Id || match.Team2Id == team.Id)));
+            }
+
+            var result = await query
                 .OrderBy(item => item.Name)
                 .Select(item => new TeamDto
                 {

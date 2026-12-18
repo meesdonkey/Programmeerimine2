@@ -21,8 +21,48 @@ namespace KooliProjekt.Application.Features.Scoreboards
 
         public async Task<OperationResult<PagedResult<ScoreboardDto>>> Handle(ListScoreboardsQuery request, CancellationToken cancellationToken)
         {
-            var result = await _context.Scoreboards
-                .AsNoTracking()
+            if (request.IsEmpty == true && request.MinScore > 0)
+            {
+                return new OperationResult<PagedResult<ScoreboardDto>>(PagedResult<ScoreboardDto>.Empty());
+            }
+
+            if (request.MinScore != null && request.MaxScore != null && request.MinScore > request.MaxScore)
+            {
+                return new OperationResult<PagedResult<ScoreboardDto>>(PagedResult<ScoreboardDto>.Empty());
+            }
+
+            var query = _context.Scoreboards.AsNoTracking();
+
+            if (request.TournamentId != null)
+            {
+                query = query.Where(item => item.TournamentId == request.TournamentId);
+            }
+
+            if (request.UserId != null)
+            {
+                query = query.Where(item => item.UserId == request.UserId);
+            }
+
+            if (request.MinScore != null)
+            {
+                query = query.Where(item => item.Score >= request.MinScore);
+            }
+
+            if (request.MaxScore != null)
+            {
+                query = query.Where(item => item.Score <= request.MaxScore);
+            }
+
+            if (request.IsEmpty == true)
+            {
+                query = query.Where(item => item.Score == 0);
+            }
+            else if (request.IsEmpty == false)
+            {
+                query = query.Where(item => item.Score != 0);
+            }
+
+            var result = await query
                 .OrderByDescending(item => item.Score)
                 .ThenBy(item => item.User.UserName)
                 .Select(item => new ScoreboardDto

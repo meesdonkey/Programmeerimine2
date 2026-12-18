@@ -21,8 +21,77 @@ namespace KooliProjekt.Application.Features.Matches
 
         public async Task<OperationResult<PagedResult<MatchDto>>> Handle(ListMatchesQuery request, CancellationToken cancellationToken)
         {
-            var result = await _context.Matches
-                .AsNoTracking()
+            if (request.DateFrom != null && request.DateTo != null && request.DateFrom > request.DateTo)
+            {
+                return new OperationResult<PagedResult<MatchDto>>(PagedResult<MatchDto>.Empty());
+            }
+
+            if (request.IsGoalless == true && request.IsDraw == false)
+            {
+                return new OperationResult<PagedResult<MatchDto>>(PagedResult<MatchDto>.Empty());
+            }
+
+            if (request.Team1Id != null && request.Team2Id != null && request.Team1Id == request.Team2Id)
+            {
+                return new OperationResult<PagedResult<MatchDto>>(PagedResult<MatchDto>.Empty());
+            }
+
+            var query = _context.Matches.AsNoTracking();
+
+            if (request.TournamentId != null)
+            {
+                query = query.Where(item => item.TournamentId == request.TournamentId);
+            }
+
+            if (request.TeamId != null)
+            {
+                query = query.Where(item => item.Team1Id == request.TeamId || item.Team2Id == request.TeamId);
+            }
+
+            if (request.Team1Id != null)
+            {
+                query = query.Where(item => item.Team1Id == request.Team1Id);
+            }
+
+            if (request.Team2Id != null)
+            {
+                query = query.Where(item => item.Team2Id == request.Team2Id);
+            }
+
+            if (request.RoundId != null)
+            {
+                query = query.Where(item => item.RoundId == request.RoundId);
+            }
+
+            if (request.DateFrom != null)
+            {
+                query = query.Where(item => item.Date >= request.DateFrom);
+            }
+
+            if (request.DateTo != null)
+            {
+                query = query.Where(item => item.Date <= request.DateTo);
+            }
+
+            if (request.IsDraw == true)
+            {
+                query = query.Where(item => item.Team1Score == item.Team2Score);
+            }
+            else if (request.IsDraw == false)
+            {
+                query = query.Where(item => item.Team1Score != item.Team2Score);
+            }
+
+            if (request.IsGoalless == true)
+            {
+                query = query.Where(item => item.Team1Score == 0 && item.Team2Score == 0);
+            }
+            else if (request.IsGoalless == false)
+            {
+                query = query.Where(item => item.Team1Score != 0 || item.Team2Score != 0);
+            }
+
+            var result = await query
                 .OrderBy(item => item.Date)
                 .ThenBy(item => item.Id)
                 .Select(item => new MatchDto

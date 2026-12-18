@@ -21,8 +21,23 @@ namespace KooliProjekt.Application.Features.Users
 
         public async Task<OperationResult<PagedResult<UserDto>>> Handle(ListUsersQuery request, CancellationToken cancellationToken)
         {
-            var result = await _context.Users
-                .AsNoTracking()
+            var query = _context.Users.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(request.UserName))
+            {
+                query = query.Where(item => item.UserName.Contains(request.UserName));
+            }
+
+            if (request.HasPredictions == true)
+            {
+                query = query.Where(item => item.Predictions.Any());
+            }
+            else if (request.HasPredictions == false)
+            {
+                query = query.Where(item => !item.Predictions.Any());
+            }
+
+            var result = await query
                 .OrderBy(item => item.Id)
                 .Select(item => new UserDto
                 {
