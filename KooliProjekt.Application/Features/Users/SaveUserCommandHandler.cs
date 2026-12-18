@@ -2,6 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Infrastructure.Results;
+using KooliProjekt.Application.Infrastructure.Security;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,7 +38,8 @@ namespace KooliProjekt.Application.Features.Users
             }
 
             user.UserName = request.UserName;
-            user.Password = request.Password;
+            user.Password = PasswordHelper.Hash(request.Password);
+            user.IsAdmin = request.IsAdmin;
             await _context.SaveChangesAsync(cancellationToken);
 
             return new OperationResult<int>(user.Id);

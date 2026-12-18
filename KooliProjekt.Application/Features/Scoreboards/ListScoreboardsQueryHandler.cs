@@ -78,5 +78,18 @@ namespace KooliProjekt.Application.Features.Scoreboards
 
             return new OperationResult<PagedResult<ScoreboardDto>>(result);
         }
+
+        internal static ScoreboardDto ToDto(Scoreboard item)
+        {
+            return new ScoreboardDto
+            {
+                Id = item.Id,
+                TournamentId = item.TournamentId,
+                TournamentName = item.Tournament.Name,
+                UserId = item.UserId,
+                UserName = item.User.UserName,
+                Score = item.Score
+            };
+        }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KooliProjekt.Application.Infrastructure.Security;
 
 namespace KooliProjekt.Application.Data
 {
@@ -18,6 +19,7 @@ namespace KooliProjekt.Application.Data
         {
             if (context.Users.Any())
             {
+                EnsureLoginUsers(context);
                 return;
             }
 
@@ -40,6 +42,33 @@ namespace KooliProjekt.Application.Data
 
             context.Scoreboards.AddRange(CreateScoreboards(predictions));
             context.SaveChanges();
+            EnsureLoginUsers(context);
+        }
+
+        /// <summary>
+        /// joao.silva on admin, alexander.ehte ei ole.
+        /// Kui vana andmebaas hoiab parooli veel lihttekstina, tehakse sellest räsi.
+        /// </summary>
+        private static void EnsureLoginUsers(ApplicationDbContext context)
+        {
+            FixUser(context, "joao.silva", "Vahe.2020", true);
+            FixUser(context, "alexander.ehte", "Vahe.2021", false);
+            context.SaveChanges();
+        }
+
+        private static void FixUser(ApplicationDbContext context, string userName, string password, bool isAdmin)
+        {
+            var user = context.Users.FirstOrDefault(item => item.UserName == userName);
+            if (user == null)
+            {
+                return;
+            }
+
+            user.IsAdmin = isAdmin;
+            if (user.Password == password)
+            {
+                user.Password = PasswordHelper.Hash(password);
+            }
         }
 
         private static List<User> CreateUsers()
@@ -62,7 +91,8 @@ namespace KooliProjekt.Application.Data
                 users.Add(new User
                 {
                     UserName = names[i],
-                    Password = "Vahe." + (2020 + (i % 7))
+                    Password = PasswordHelper.Hash("Vahe." + (2020 + (i % 7))),
+                    IsAdmin = i == 0
                 });
             }
 

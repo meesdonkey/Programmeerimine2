@@ -10,6 +10,7 @@ public class ListFilterTests : IClassFixture<ApiFactory>
     public ListFilterTests(ApiFactory factory)
     {
         _client = factory.CreateClient();
+        TestAuth.Login(_client, "joao.silva", "Vahe.2020");
     }
 
     [Fact]

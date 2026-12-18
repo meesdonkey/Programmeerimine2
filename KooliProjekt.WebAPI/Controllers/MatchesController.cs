@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
-    public class MatchesController : ApiControllerBase
+    public class MatchesController : AdminApiBaseController
     {
         private readonly IMediator _mediator;
 
@@ -22,14 +22,9 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int? id)
+        public async Task<IActionResult> Get(int id)
         {
-            if (id == null || id <= 0)
-            {
-                return NotFound();
-            }
-
-            var result = await _mediator.Send(new GetMatchQuery { Id = id.Value });
+            var result = await _mediator.Send(new GetMatchQuery { Id = id });
             return Result(result);
         }
 

@@ -112,5 +112,23 @@ namespace KooliProjekt.Application.Features.Matches
 
             return new OperationResult<PagedResult<MatchDto>>(result);
         }
+
+        internal static MatchDto ToDto(Match item)
+        {
+            return new MatchDto
+            {
+                Id = item.Id,
+                Date = item.Date,
+                RoundId = item.RoundId,
+                TournamentId = item.TournamentId,
+                TournamentName = item.Tournament.Name,
+                Team1Id = item.Team1Id,
+                Team1Name = item.Team1.Name,
+                Team2Id = item.Team2Id,
+                Team2Name = item.Team2.Name,
+                Team1Score = item.Team1Score,
+                Team2Score = item.Team2Score
+            };
+        }
     }
 }

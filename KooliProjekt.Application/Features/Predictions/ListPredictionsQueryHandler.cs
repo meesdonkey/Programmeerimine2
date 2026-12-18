@@ -103,5 +103,24 @@ namespace KooliProjekt.Application.Features.Predictions
 
             return new OperationResult<PagedResult<PredictionDto>>(result);
         }
+
+        internal static PredictionDto ToDto(Prediction item)
+        {
+            return new PredictionDto
+            {
+                Id = item.Id,
+                UserId = item.UserId,
+                UserName = item.User.UserName,
+                MatchId = item.MatchId,
+                MatchDate = item.Match.Date,
+                Team1Name = item.Match.Team1.Name,
+                Team2Name = item.Match.Team2.Name,
+                PredictedTeam1Score = item.Team1Score,
+                PredictedTeam2Score = item.Team2Score,
+                ActualTeam1Score = item.Match.Team1Score,
+                ActualTeam2Score = item.Match.Team2Score,
+                Points = item.Points
+            };
+        }
     }
 }
