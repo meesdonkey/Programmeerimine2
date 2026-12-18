@@ -32,5 +32,19 @@ namespace KooliProjekt.WebAPI.Controllers
             var result = await _mediator.Send(new GetScoreboardQuery { Id = id.Value });
             return Result(result);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Save([FromBody] SaveScoreboardCommand command)
+        {
+            var result = await _mediator.Send(command);
+            return Result(result);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _mediator.Send(new DeleteScoreboardCommand { Id = id });
+            return Result(result);
+        }
     }
 }
