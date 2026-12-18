@@ -13,8 +13,11 @@ namespace KooliProjekt.Application.Data
         /// <summary>Kasutajanimi, millega kasutaja sisse logib.</summary>
         public string UserName { get; set; } = string.Empty;
 
-        /// <summary>Kasutaja parool. Õppetöö näidis hoiab seda lihttekstina.</summary>
+        /// <summary>Kasutaja parooli räsi. Lihtteksti andmebaasi ei salvestata.</summary>
         public string Password { get; set; } = string.Empty;
+
+        /// <summary>Kas kasutaja tohib teha admini toiminguid.</summary>
+        public bool IsAdmin { get; set; }
 
         /// <summary>Selle kasutaja mänguenustused.</summary>
         public IList<Prediction> Predictions { get; set; } = new List<Prediction>();

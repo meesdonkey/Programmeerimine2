@@ -1,34 +1,32 @@
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Scoreboards
 {
     public class DeleteScoreboardCommandHandler : IRequestHandler<DeleteScoreboardCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IScoreboardRepository _scoreboards;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteScoreboardCommandHandler(ApplicationDbContext context)
+        public DeleteScoreboardCommandHandler(IScoreboardRepository scoreboards, IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _scoreboards = scoreboards;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(DeleteScoreboardCommand request, CancellationToken cancellationToken)
         {
-            var scoreboard = await _context.Scoreboards
-                .FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken);
-
+            var scoreboard = await _scoreboards.Get(request.Id, cancellationToken);
             if (scoreboard == null)
             {
                 return new OperationResult().AddError("Punktirida ei leitud.");
             }
 
-            _context.Scoreboards.Remove(scoreboard);
-            await _context.SaveChangesAsync(cancellationToken);
-
+            _scoreboards.Delete(scoreboard);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new OperationResult();
         }
     }

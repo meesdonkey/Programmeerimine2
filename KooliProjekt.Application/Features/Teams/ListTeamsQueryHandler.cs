@@ -2,36 +2,35 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Teams
 {
     public class ListTeamsQueryHandler : IRequestHandler<ListTeamsQuery, OperationResult<PagedResult<TeamDto>>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ITeamRepository _teams;
 
-        public ListTeamsQueryHandler(ApplicationDbContext context)
+        public ListTeamsQueryHandler(ITeamRepository teams)
         {
-            _context = context;
+            _teams = teams;
         }
 
         public async Task<OperationResult<PagedResult<TeamDto>>> Handle(ListTeamsQuery request, CancellationToken cancellationToken)
         {
-            var result = await _context.Teams
-                .AsNoTracking()
+            var teams = await _teams.List(cancellationToken);
+            var dtos = teams
                 .OrderBy(item => item.Name)
                 .Select(item => new TeamDto
                 {
                     Id = item.Id,
                     Name = item.Name
-                })
-                .GetPagedAsync(request.Page, request.PageSize);
+                });
 
-            return new OperationResult<PagedResult<TeamDto>>(result);
+            return new OperationResult<PagedResult<TeamDto>>(dtos.ToPagedResult(request.Page, request.PageSize));
         }
     }
 }

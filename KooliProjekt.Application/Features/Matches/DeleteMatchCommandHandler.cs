@@ -1,34 +1,32 @@
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Matches
 {
     public class DeleteMatchCommandHandler : IRequestHandler<DeleteMatchCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IMatchRepository _matches;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteMatchCommandHandler(ApplicationDbContext context)
+        public DeleteMatchCommandHandler(IMatchRepository matches, IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _matches = matches;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(DeleteMatchCommand request, CancellationToken cancellationToken)
         {
-            var match = await _context.Matches
-                .FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken);
-
+            var match = await _matches.Get(request.Id, cancellationToken);
             if (match == null)
             {
                 return new OperationResult().AddError("Mängu ei leitud.");
             }
 
-            _context.Matches.Remove(match);
-            await _context.SaveChangesAsync(cancellationToken);
-
+            _matches.Delete(match);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new OperationResult();
         }
     }

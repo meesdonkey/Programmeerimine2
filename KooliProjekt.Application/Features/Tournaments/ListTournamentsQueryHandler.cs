@@ -2,37 +2,36 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Tournaments
 {
     public class ListTournamentsQueryHandler : IRequestHandler<ListTournamentsQuery, OperationResult<PagedResult<TournamentDto>>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ITournamentRepository _tournaments;
 
-        public ListTournamentsQueryHandler(ApplicationDbContext context)
+        public ListTournamentsQueryHandler(ITournamentRepository tournaments)
         {
-            _context = context;
+            _tournaments = tournaments;
         }
 
         public async Task<OperationResult<PagedResult<TournamentDto>>> Handle(ListTournamentsQuery request, CancellationToken cancellationToken)
         {
-            var result = await _context.Tournaments
-                .AsNoTracking()
+            var tournaments = await _tournaments.List(cancellationToken);
+            var dtos = tournaments
                 .OrderBy(item => item.Id)
                 .Select(item => new TournamentDto
                 {
                     Id = item.Id,
                     Name = item.Name,
                     MatchCount = item.Matches.Count
-                })
-                .GetPagedAsync(request.Page, request.PageSize);
+                });
 
-            return new OperationResult<PagedResult<TournamentDto>>(result);
+            return new OperationResult<PagedResult<TournamentDto>>(dtos.ToPagedResult(request.Page, request.PageSize));
         }
     }
 }

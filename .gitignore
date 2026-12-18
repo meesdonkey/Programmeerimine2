@@ -403,3 +403,6 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# Uploaded pictures
+KooliProjekt.WebAPI/files/

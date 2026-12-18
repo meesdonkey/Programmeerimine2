@@ -1,19 +1,21 @@
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Tournaments
 {
     public class SaveTournamentCommandHandler : IRequestHandler<SaveTournamentCommand, OperationResult<int>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ITournamentRepository _tournaments;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveTournamentCommandHandler(ApplicationDbContext context)
+        public SaveTournamentCommandHandler(ITournamentRepository tournaments, IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _tournaments = tournaments;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<int>> Handle(SaveTournamentCommand request, CancellationToken cancellationToken)
@@ -23,13 +25,11 @@ namespace KooliProjekt.Application.Features.Tournaments
             if (request.Id == null || request.Id <= 0)
             {
                 tournament = new Tournament();
-                _context.Tournaments.Add(tournament);
+                _tournaments.Add(tournament);
             }
             else
             {
-                tournament = await _context.Tournaments
-                    .FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken);
-
+                tournament = await _tournaments.Get(request.Id.Value, cancellationToken);
                 if (tournament == null)
                 {
                     return new OperationResult<int>().AddError("Turniiri ei leitud.");
@@ -37,8 +37,7 @@ namespace KooliProjekt.Application.Features.Tournaments
             }
 
             tournament.Name = request.Name;
-            await _context.SaveChangesAsync(cancellationToken);
-
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new OperationResult<int>(tournament.Id);
         }
     }

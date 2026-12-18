@@ -1,34 +1,32 @@
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Tournaments
 {
     public class DeleteTournamentCommandHandler : IRequestHandler<DeleteTournamentCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ITournamentRepository _tournaments;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteTournamentCommandHandler(ApplicationDbContext context)
+        public DeleteTournamentCommandHandler(ITournamentRepository tournaments, IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _tournaments = tournaments;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(DeleteTournamentCommand request, CancellationToken cancellationToken)
         {
-            var tournament = await _context.Tournaments
-                .FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken);
-
+            var tournament = await _tournaments.Get(request.Id, cancellationToken);
             if (tournament == null)
             {
                 return new OperationResult().AddError("Turniiri ei leitud.");
             }
 
-            _context.Tournaments.Remove(tournament);
-            await _context.SaveChangesAsync(cancellationToken);
-
+            _tournaments.Delete(tournament);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new OperationResult();
         }
     }

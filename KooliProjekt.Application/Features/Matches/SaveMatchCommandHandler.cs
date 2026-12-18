@@ -1,19 +1,21 @@
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Matches
 {
     public class SaveMatchCommandHandler : IRequestHandler<SaveMatchCommand, OperationResult<int>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IMatchRepository _matches;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveMatchCommandHandler(ApplicationDbContext context)
+        public SaveMatchCommandHandler(IMatchRepository matches, IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _matches = matches;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<int>> Handle(SaveMatchCommand request, CancellationToken cancellationToken)
@@ -23,13 +25,11 @@ namespace KooliProjekt.Application.Features.Matches
             if (request.Id == null || request.Id <= 0)
             {
                 match = new Match();
-                _context.Matches.Add(match);
+                _matches.Add(match);
             }
             else
             {
-                match = await _context.Matches
-                    .FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken);
-
+                match = await _matches.Get(request.Id.Value, cancellationToken);
                 if (match == null)
                 {
                     return new OperationResult<int>().AddError("Mängu ei leitud.");
@@ -43,8 +43,7 @@ namespace KooliProjekt.Application.Features.Matches
             match.Team1Score = request.Team1Score;
             match.Team2Score = request.Team2Score;
             match.RoundId = request.RoundId;
-            await _context.SaveChangesAsync(cancellationToken);
-
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new OperationResult<int>(match.Id);
         }
     }

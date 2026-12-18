@@ -1,19 +1,22 @@
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
+using KooliProjekt.Application.Infrastructure.Security;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Users
 {
     public class SaveUserCommandHandler : IRequestHandler<SaveUserCommand, OperationResult<int>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUserRepository _users;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveUserCommandHandler(ApplicationDbContext context)
+        public SaveUserCommandHandler(IUserRepository users, IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _users = users;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<int>> Handle(SaveUserCommand request, CancellationToken cancellationToken)
@@ -23,13 +26,11 @@ namespace KooliProjekt.Application.Features.Users
             if (request.Id == null || request.Id <= 0)
             {
                 user = new User();
-                _context.Users.Add(user);
+                _users.Add(user);
             }
             else
             {
-                user = await _context.Users
-                    .FirstOrDefaultAsync(item => item.Id == request.Id, cancellationToken);
-
+                user = await _users.Get(request.Id.Value, cancellationToken);
                 if (user == null)
                 {
                     return new OperationResult<int>().AddError("Kasutajat ei leitud.");
@@ -37,9 +38,9 @@ namespace KooliProjekt.Application.Features.Users
             }
 
             user.UserName = request.UserName;
-            user.Password = request.Password;
-            await _context.SaveChangesAsync(cancellationToken);
-
+            user.Password = PasswordHelper.Hash(request.Password);
+            user.IsAdmin = request.IsAdmin;
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new OperationResult<int>(user.Id);
         }
     }

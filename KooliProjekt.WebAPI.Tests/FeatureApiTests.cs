@@ -10,6 +10,7 @@ public class FeatureApiTests : IClassFixture<ApiFactory>
     public FeatureApiTests(ApiFactory factory)
     {
         _client = factory.CreateClient();
+        TestAuth.Login(_client, "joao.silva", "Vahe.2020");
     }
 
     [Theory]
@@ -89,7 +90,10 @@ public class FeatureApiTests : IClassFixture<ApiFactory>
     {
         var response = await _client.GetAsync("/api/" + controller + "/" + id);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(body);
+        Assert.True(document.RootElement.GetProperty("propertyErrors").TryGetProperty("id", out _));
     }
 
     [Fact]
